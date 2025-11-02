@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/js/main.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: #2c3e50;
+            min-height: 100vh;
+        }
+
+        .sidebar-header {
+            border-bottom: 1px solid #34495e;
+        }
+
+        .sidebar-user-email {
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .sidebar-title {
+            color: #ecf0f1;
+        }
+
+        .nav-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-links a:hover {
+            background-color: #34495e;
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .nav-links a.active {
+            background-color: #34495e;
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .user-view-link {
+            background-color: #27ae60 !important;
+            color: white !important;
+            border-left-color: #2ecc71 !important;
+        }
+
+        .user-view-link:hover {
+            background-color: #219653 !important;
+        }
+
+        .header-card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .controls-card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .table-card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .panel-title {
+            font-weight: normal;
+        }
+
+        .section-title {
+            font-weight: normal;
+            margin: 0;
+        }
+
+        .role-badge {
+            background: #e0e0e0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .user-email {
+            font-weight: bold;
+        }
+
+        .btn-custom-add {
+            background: #2196F3;
+            border-color: #2196F3;
+        }
+
+        .btn-custom-add:hover {
+            background: #0b7dda;
+            border-color: #0b7dda;
+        }
+
+        .btn-custom-edit {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .btn-custom-edit:hover {
+            background: #45a049;
+            border-color: #45a049;
+        }
+
+        .btn-custom-delete {
+            background: #f44336;
+            border-color: #f44336;
+        }
+
+        .btn-custom-delete:hover {
+            background: #da190b;
+            border-color: #da190b;
+        }
+
+        .btn-custom-logout {
+            background: #ff9800;
+            border-color: #ff9800;
+        }
+
+        .btn-custom-logout:hover {
+            background: #e68900;
+            border-color: #e68900;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar p-0">
+            <div class="sidebar-header p-3">
+                <h2 class="sidebar-title h5 mb-0">Admin Panel</h2>
+            </div>
+
+            <ul class="nav-links nav flex-column mb-3">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active py-3">
+                        ⚙️ View as Admin
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/user}" class="nav-link user-view-link py-3">
+                        👤 View as User
+                    </a>
+                </li>
+            </ul>
+
+            <div class="p-3 border-top border-secondary">
+                <form th:action="@{/logout}" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-custom-logout w-100 text-white">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content">
+            <!-- Header -->
+            <div class="card header-card mb-4">
+                <div class="card-body">
+                    <div class="user-info text-muted small">
+                        <span class="user-email" sec:authentication="name"></span> with roles:
+                        <span id="roles-display" sec:authentication="principal.authorities"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="card controls-card mb-4">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="section-title h5 mb-0">Users table</h2>
+                        <button class="btn btn-custom-add text-white" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                            New User
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Временный контент для теста -->
+            <div class="alert alert-info mt-3">
+                <h4>Admin Panel Loaded!</h4>
+                <p>If you see this, the page is working. JavaScript should load users below.</p>
+            </div>
+
+            <div id="alertsContainer"></div>
+
+            <!-- Users Table -->
+            <div class="card table-card">
+                <div class="card-body p-0">
+                    <!-- Временная заглушка -->
+                    <div id="loadingMessage" class="alert alert-warning m-3">
+                        Loading users via JavaScript...
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>First Name</th>
+                                <th>Last Name</th>
+                                <th>Age</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th class="text-center">Edit</th>
+                                <th class="text-center">Delete</th>
+                            </tr>
+                            </thead>
+                            <tbody id="usersTableBody">
+                            <!-- Данные загружаются через JavaScript -->
+                            <tr id="noDataRow">
+                                <td colspan="8" class="text-center text-muted">No users loaded yet</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- Модальное окно добавления пользователя -->
+<div class="modal fade" id="addUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add new user</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addUserForm">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name *</label>
+                        <input type="text" class="form-control" name="firstName" id="addFirstName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name *</label>
+                        <input type="text" class="form-control" name="lastName" id="addLastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" name="age" id="addAge" min="1" max="120">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email *</label>
+                        <input type="email" class="form-control" name="email" id="addEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password *</label>
+                        <input type="password" class="form-control" name="password" id="addPassword" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Roles *</label>
+                        <div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="roles" value="ROLE_USER" id="roleUser">
+                                <label class="form-check-label" for="roleUser">USER</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="roles" value="ROLE_ADMIN" id="roleAdmin">
+                                <label class="form-check-label" for="roleAdmin">ADMIN</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-success">Add User</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Модальное окно редактирования пользователя -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="editUserForm">
+                <input type="hidden" id="editUserId" name="id">
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-control" name="firstName" id="editFirstName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-control" name="lastName" id="editLastName" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Age</label>
+                        <input type="number" class="form-control" name="age" id="editAge">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" id="editEmail" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password (leave empty to keep current)</label>
+                        <input type="password" class="form-control" name="password" id="editPassword">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Roles</label>
+                        <div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="editRoles" value="ROLE_USER" id="editRoleUser">
+                                <label class="form-check-label" for="editRoleUser">USER</label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="editRoles" value="ROLE_ADMIN" id="editRoleAdmin">
+                                <label class="form-check-label" for="editRoleAdmin">ADMIN</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-warning">Update</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Format roles in header
+        const rolesElement = document.getElementById('roles-display');
+        if (rolesElement) {
+            let rolesText = rolesElement.textContent;
+            rolesText = rolesText
+                .replace(/\[|\]/g, '')
+                .replace(/,/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            rolesElement.textContent = rolesText;
+        }
+
+        // Проверка загрузки данных
+        setTimeout(() => {
+            const loadingMsg = document.getElementById('loadingMessage');
+            if (loadingMsg) {
+                loadingMsg.innerHTML = '<strong>JavaScript is working!</strong> But no users loaded from API.';
+                loadingMsg.className = 'alert alert-info';
+            }
+        }, 1000);
+
+        console.log("Admin page JavaScript loaded!");
+    });
+</script>
+</body>
+</html>

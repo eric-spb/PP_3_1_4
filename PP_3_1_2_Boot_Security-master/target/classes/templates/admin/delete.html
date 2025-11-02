@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Delete User</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background-color: #2c3e50;
+            min-height: 100vh;
+        }
+
+        .sidebar-header {
+            border-bottom: 1px solid #34495e;
+        }
+
+        .sidebar-user-email {
+            font-weight: bold;
+            color: #3498db;
+        }
+
+        .sidebar-title {
+            color: #ecf0f1;
+        }
+
+        .nav-links a {
+            color: #bdc3c7;
+            text-decoration: none;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-links a:hover {
+            background-color: #34495e;
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .nav-links a.active {
+            background-color: #34495e;
+            color: white;
+            border-left-color: #3498db;
+        }
+
+        .user-view-link {
+            background-color: #27ae60 !important;
+            color: white !important;
+            border-left-color: #2ecc71 !important;
+        }
+
+        .user-view-link:hover {
+            background-color: #219653 !important;
+        }
+
+        .header-card {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .delete-container {
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            border-left: 4px solid #f44336;
+            border-radius: 8px;
+        }
+
+        .delete-title {
+            font-weight: normal;
+            color: #f44336;
+        }
+
+        .panel-title {
+            font-weight: normal;
+        }
+
+        .section-title {
+            font-weight: normal;
+        }
+
+        .role-badge {
+            background: #e0e0e0;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        .user-email {
+            font-weight: bold;
+        }
+
+        .warning-message {
+            background-color: #ffebee;
+            border: 1px solid #f44336;
+            color: #c62828;
+        }
+
+        .btn-custom-delete {
+            background: #f44336;
+            border-color: #f44336;
+        }
+
+        .btn-custom-delete:hover {
+            background: #da190b;
+            border-color: #da190b;
+        }
+
+        .btn-custom-cancel {
+            background: #757575;
+            border-color: #757575;
+        }
+
+        .btn-custom-cancel:hover {
+            background: #616161;
+            border-color: #616161;
+        }
+
+        .btn-custom-add {
+            background: #2196F3;
+            border-color: #2196F3;
+        }
+
+        .btn-custom-add:hover {
+            background: #0b7dda;
+            border-color: #0b7dda;
+        }
+
+        .info-row {
+            border-bottom: 1px solid #eee;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .info-value {
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar p-0">
+            <div class="sidebar-header p-3">
+                <h2 class="sidebar-title h5 mb-0">Admin Panel</h2>
+            </div>
+
+            <ul class="nav-links nav flex-column mb-3">
+                <li class="nav-item">
+                    <a th:href="@{/admin}" class="nav-link py-3">
+                        ⚙️ View as Admin
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a th:href="@{/user}" class="nav-link user-view-link py-3">
+                        👤 View as User
+                    </a>
+                </li>
+            </ul>
+
+            <div class="p-3 border-top border-secondary">
+                <form th:action="@{/logout}" method="post" class="mb-0">
+                    <button type="submit" class="btn btn-custom-cancel w-100 text-white">
+                        Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 main-content p-4">
+            <!-- Header -->
+            <div class="card header-card mb-4">
+                <div class="card-body">
+                    <div class="user-info text-muted small">
+                        <span class="user-email" sec:authentication="name"></span> with roles:
+                        <span id="roles-display" sec:authentication="principal.authorities"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Delete Confirmation -->
+            <h2 class="delete-title mb-4">Delete user</h2>
+
+            <div class="card delete-container">
+                <div class="card-body">
+                    <!-- Warning Message -->
+                    <div class="alert warning-message mb-4">
+                        <strong>⚠️ Warning:</strong> You are about to delete a user. This action cannot be undone.
+                    </div>
+
+                    <!-- User Information -->
+                    <div class="user-info-display">
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">ID</div>
+                            <div class="info-value col-md-10" th:text="${user.id}">8</div>
+                        </div>
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">First name</div>
+                            <div class="info-value col-md-10" th:text="${user.name}">111</div>
+                        </div>
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">Last name</div>
+                            <div class="info-value col-md-10" th:text="${user.surname}">111</div>
+                        </div>
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">Age</div>
+                            <div class="info-value col-md-10" th:text="${user.age}">100</div>
+                        </div>
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">Email</div>
+                            <div class="info-value col-md-10" th:text="${user.email}">111@mail.ru</div>
+                        </div>
+                        <div class="info-row row">
+                            <div class="info-label col-md-2 fw-bold">Role</div>
+                            <div class="info-value col-md-10">
+                                <span th:each="role : ${user.roles}" class="role-badge me-1"
+                                      th:text="${role.name.replace('ROLE_', '')}">
+                                    ADMIN
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="form-actions d-flex justify-content-end gap-2 mt-4">
+                        <a th:href="@{/admin}" class="btn btn-custom-cancel text-white">
+                            Close
+                        </a>
+                        <form th:action="@{/admin/delete/{id}(id=${user.id})}" method="post" class="d-inline">
+                            <button type="submit" class="btn btn-custom-delete text-white">
+                                Delete
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Format roles in header
+        const rolesElement = document.getElementById('roles-display');
+        if (rolesElement) {
+            let rolesText = rolesElement.textContent;
+            rolesText = rolesText
+                .replace(/\[|\]/g, '')
+                .replace(/,/g, '')
+                .replace(/\s+/g, ' ')
+                .trim();
+            rolesElement.textContent = rolesText;
+        }
+    });
+</script>
+</body>
+</html>
